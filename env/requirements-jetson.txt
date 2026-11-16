@@ -1,0 +1,25 @@
+# Jetson environment: a venv over JetPack's system Python, so that TensorRT's Python bindings (the Debian package
+# python3-libnvinfer; not on PyPI) and NumPy (python3-numpy) come from JetPack. Read on the module (Jetson Orin
+# Nano Super developer kit, JetPack 7.2.1, L4T R39.2.1, CUDA 13.2, Python 3.12.3) on 2026-11-15.
+#   from JetPack, in the system site-packages (not installed by pip):
+#     tensorrt 10.16.2.10   (python3-libnvinfer 10.16.2.10-1+cuda13.2)
+#     numpy 1.26.4          (python3-numpy)
+# JetPack's Python has no ensurepip, so the venv is made without pip and uses the system pip:
+#   /usr/bin/python3 -m venv --without-pip --system-site-packages ~/ttrt_verify/venv
+#   ~/ttrt_verify/venv/bin/python -m pip install -r env/requirements-jetson.txt
+# PyTorch is the CPU build: the export runs on the CPU, the engines use TensorRT only. numpy is pinned to the
+# system version so that pip keeps it.
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==1.26.4
+onnx==1.23.2
+torch==2.8.0+cpu
+pytest==9.1.1
+# pulled in by the above, installed into the venv
+filelock==4.2.4
+fsspec==2026.9.0
+ml_dtypes==0.5.4
+mpmath==1.3.0
+networkx==3.7
+pluggy==1.7.0
+protobuf==7.36.2
+sympy==1.14.0

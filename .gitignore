@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+build/
+*.onnx
+*.plan
+*.engine
+
+# plugin/build.sh without an argument writes into plugin/
+plugin/*.so
+plugin/test_kernels
+plugin/ptxas_*.log
+plugin/build.sha256
+
+# verify/run_verify.sh without --out
+verify_out/
