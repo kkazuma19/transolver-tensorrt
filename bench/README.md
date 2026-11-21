@@ -94,7 +94,7 @@ python -u bench/monitor.py join --mon $W/mon_* --runs $W/runs/15W/* --out $W/joi
 python -u bench/report.py energy --mode-id 0 --v1 $W/v1.log --join $W/join_15W --out $W/report_15W \
   --run $W/runs/15W/car=$W/onnx/car --run $W/runs/15W/af=$W/onnx/af --run $W/runs/15W/afdyn=$W/onnx/af \
   --run $W/runs/15W/af1m_fus=$W/onnx/af --run $W/runs/15W/af1m_std=$W/onnx/af ...   # every run with its export
-python -u bench/report.py shares --out $W/shares.json $W/prof/15W/*_std_st_n*_profile.json   # stems: drop _profile.json
+python -u bench/report.py shares --out $W/shares.json $(ls $W/prof/15W/*_std_st_n*_profile.json | sed 's/_profile\.json$//')
 python -u bench/check_large.py report --refs $W/refs/six --outputs $W/check/15W/six1m_* --out $W/check_six.json
 python -u bench/fs_compare.py report --run $W/fs/run_15W --verify $W/fs/verify --mode-id 0 --out $W/fs_report.json
 ```

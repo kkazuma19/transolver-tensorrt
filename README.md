@@ -55,8 +55,8 @@ TensorRT 10.16.2.10, batch 1, predictions back to back. Energy per prediction is
 input rail (VDD_IN, so idle power included) times the timed seconds, divided by the number of predictions. Time is
 TensorRT's GPU time per prediction. Each engine was built three times and each build timed in three rounds; a
 value is the median over builds of the median over rounds, and the brackets give the range of the three build
-medians. **n = 1:** one random-weight model per configuration, measured in one session (2026-11-15; the static
-rows in one session, the dynamic rows in another). Ratios are standard over fused: above 1, the fused engine
+medians. **n = 1:** one random-weight model per configuration, measured on 2026-11-15 in two sessions (the static
+rows in one, the dynamic rows in the other). Ratios are standard over fused: above 1, the fused engine
 uses less.
 
 **Checks.** At every point count, `test_kernels` passed against the double-precision reference (relative L2 error
@@ -152,8 +152,10 @@ LD_PRELOAD=$PWD/build/libtransolver_slice.so \
   trtexec --onnx=model_fused.onnx --fp16 --saveEngine=model_fused.plan
 ```
 
-This is a quick check. The engines in [Results](#results-on-jetson-orin-nano-super-15-w) were built as `bench/` builds
-them (strongly typed, builder optimization level 3; see Checks).
+This is a quick check. With `--fp16`, TensorRT chooses the precisions itself, and an engine built that way failed the
+10^-2 check for the six-layer model of the note (see Checks). The engines in
+[Results](#results-on-jetson-orin-nano-super-15-w) were built as `bench/` builds them: from an FP16 export, with
+`--stronglyTyped --builderOptimizationLevel=3` in place of `--fp16`.
 
 `test_kernels` prints the relative L2 and maximum errors of both kernels against a double-precision CPU reference,
 and the time per call. It prints `PASS` and exits 0 when both relative L2 errors are at most 10^-3, and exits 3
@@ -435,14 +437,14 @@ refuses such a graph; it can be built unfused with TensorRT's standard kernels.
 ## Citation
 
 If you use this code, please cite the note that describes it ([CITATION.cff](CITATION.cff) has the same
-entry); for the code itself, give the release tag (v1.0.0).
+entry); for the code itself, give the release tag (v1.0.1).
 
 ```bibtex
 @misc{kobayashi2026transolvertensorrt,
   title  = {Fused Transolver slice steps as TensorRT plugins: energy and memory on a Jetson Orin Nano},
   author = {Kobayashi, Kazuma and Yoo, Jason and Lee, Jiwoon and Alam, Syed Bahauddin},
   year   = {2026},
-  note   = {arXiv preprint, identifier to follow. Code: https://github.com/kkazuma19/transolver-tensorrt, tag v1.0.0}
+  note   = {arXiv preprint, identifier to follow. Code: https://github.com/kkazuma19/transolver-tensorrt, tag v1.0.1}
 }
 ```
 

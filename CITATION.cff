@@ -2,24 +2,24 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the note that describes it (preferred-citation below)."
 title: "transolver-tensorrt: fused TensorRT plugins for Transolver's slice steps on NVIDIA Jetson"
 type: software
-version: 1.0.0
-date-released: 2026-11-16
+version: 1.0.1
+date-released: 2026-11-20
 license: MIT
 repository-code: "https://github.com/kkazuma19/transolver-tensorrt"
-url: "https://github.com/kkazuma19/transolver-tensorrt/tree/v1.0.0"
+url: "https://github.com/kkazuma19/transolver-tensorrt/tree/v1.0.1"
 authors:
   - family-names: Kobayashi
     given-names: Kazuma
-    affiliation: "Department of Nuclear, Plasma, and Radiological Engineering, University of Illinois Urbana-Champaign"
+    affiliation: "Nuclear, Plasma & Radiological Engineering Department, Grainger College of Engineering, University of Illinois Urbana-Champaign"
   - family-names: Yoo
     given-names: Jason
-    affiliation: "Department of Nuclear, Plasma, and Radiological Engineering, University of Illinois Urbana-Champaign"
+    affiliation: "Nuclear, Plasma & Radiological Engineering Department, Grainger College of Engineering, University of Illinois Urbana-Champaign"
   - family-names: Lee
     given-names: Jiwoon
-    affiliation: "Department of Nuclear, Plasma, and Radiological Engineering, University of Illinois Urbana-Champaign"
+    affiliation: "Nuclear, Plasma & Radiological Engineering Department, Grainger College of Engineering, University of Illinois Urbana-Champaign"
   - family-names: Alam
     given-names: Syed Bahauddin
-    affiliation: "Department of Nuclear, Plasma, and Radiological Engineering, University of Illinois Urbana-Champaign; National Center for Supercomputing Applications"
+    affiliation: "Nuclear, Plasma & Radiological Engineering Department, Grainger College of Engineering, University of Illinois Urbana-Champaign; National Center for Supercomputing Applications"
     email: alams@illinois.edu
 keywords:
   - Transolver
