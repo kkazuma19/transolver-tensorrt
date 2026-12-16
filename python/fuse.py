@@ -11,7 +11,8 @@ they are, so the rewritten graph differs from the input only in the slice steps.
 Expected graph (one per layer; see ``find_layers`` and the README): the input projection ``in_project`` writes
 ``P = [x, f]`` (2C wide), which is reshaped to (B, N, 2, H, dh), transposed and split with ``Gather``;
 ``/in_project_slice/MatMul`` + ``Add`` + ``Div`` (by the temperature tau) + ``Softmax`` give the slice weights;
-the slice tokens reach the ``/to_qkv`` MatMul through a ``Cast`` to FP16; the de-slice is a ``MatMul`` of the
+the slice tokens, (w^T f) / (sum_n w + 1e-5) with the 1e-5 the plugins hard-code (``SLICE_EPS``), reach the
+``/to_qkv`` MatMul through a ``Cast`` to FP16; the de-slice is a ``MatMul`` of the
 slice weights with the attended tokens, followed by ``Transpose`` and ``Reshape``.
 
 Shapes follow the ONNX: P (1, N, 2C) fp16 with C = H dh; Ws (dh, G); bs (G,); tau (1, H, 1, 1). The sizes the
@@ -31,6 +32,8 @@ import argparse
 import copy
 import re
 
+import numpy as np
+
 
 def _maps(g):
     prod, cons = {}, {}
@@ -49,6 +52,8 @@ PLUGIN_SIZES = {
     32: (16, 32, 64),
 }
 PLUGIN_MAX_HEADS = 8  # heads x 32 <= 256 threads per block
+# the constant of the slice-token denominator, sum_n w + eps; hard-coded in both plugin libraries
+SLICE_EPS = 1e-5
 
 
 def plugin_sizes_text() -> str:
@@ -92,7 +97,8 @@ def find_layers(model, check_sizes: bool = True) -> list[dict]:
     ``Identity`` of an initializer is read as that initializer. Checks the expected pattern (module docstring),
     the layout the plugins assume (P reshaped to (B, N, 2, H, dh) or (B, N, 2, H, -1) where the target is a
     constant, the softmax over the last axis, transposed by
-    perm [2, 0, 3, 1, 4], x the Gather of index 0 on axis 0, tau of shape (1, H, 1, 1)) and, with
+    perm [2, 0, 3, 1, 4], x the Gather of index 0 on axis 0, tau of shape (1, H, 1, 1), the slice tokens a
+    ``Div`` by ``Add`` of the constant ``SLICE_EPS`` in the tensor's dtype) and, with
     ``check_sizes``, the sizes they support (``PLUGIN_SIZES``, at most ``PLUGIN_MAX_HEADS`` heads); raises
     ValueError otherwise."""
     g = model.graph
@@ -187,6 +193,23 @@ def find_layers(model, check_sizes: bool = True) -> list[dict]:
         _need(
             prod[tok].op_type == "Cast",
             f"{n.name}: the slice tokens must reach to_qkv through a Cast",
+        )
+        # the normaliser: tok = num / (den + eps), with the eps the plugins hard-code
+        tdiv = prod.get(prod[tok].input[0])
+        tadd = prod.get(tdiv.input[1]) if tdiv is not None and tdiv.op_type == "Div" else None
+        _need(
+            tadd is not None and tadd.op_type == "Add",
+            f"{n.name}: expected the slice tokens as a Div by an Add (sum_n w + {SLICE_EPS:g}) in front of "
+            "the Cast to to_qkv",
+        )
+        eps = [e for e in (_const(g, prod, inits, i) for i in tadd.input) if e is not None]
+        _need(
+            len(eps) == 1
+            and eps[0].size == 1
+            and eps[0].dtype.kind == "f"
+            and eps[0].reshape(()) == np.asarray(SLICE_EPS, eps[0].dtype),
+            f"{n.name}: the plugins add {SLICE_EPS:g} to the slice-token denominator; the graph adds "
+            f"{', '.join(f'{float(e.flat[0]):g} ({e.dtype})' for e in eps) if eps else 'no constant'}",
         )
         out.append(dict(P=P, Ws=Ws, bs=bs, tau=tau, tok=tok, tokp=tokp, y=y, name=n.name))
     return out

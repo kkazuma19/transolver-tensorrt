@@ -262,3 +262,54 @@ def test_identity_shared_parameters_are_read_through():
     (ref,) = ReferenceEvaluator(m).run(None, {"z": z})
     (got,) = ReferenceEvaluator(fm, new_ops=reference_ops()).run(None, {"z": z})
     assert np.linalg.norm(got - ref) / np.linalg.norm(ref) < 1e-5
+
+
+@pytest.mark.parametrize(
+    "eps,ok",
+    [
+        (np.float32(1e-5), True),
+        (np.float16(1e-5), True),  # 1e-5 rounded to FP16 is still the plugins' 1e-5
+        (np.float32(1e-6), False),
+        (np.float32(2e-5), False),
+        (np.float32(0.0), False),
+    ],
+)
+def test_find_layers_checks_the_slice_token_eps(eps, ok):
+    """The plugins hard-code the 1e-5 of tok = (w^T f) / (sum_n w + 1e-5); another constant is refused."""
+    from onnx import numpy_helper
+
+    m = transolver_graph(layers=2)
+    e = [i for i in m.graph.initializer if i.name == "eps"][0]
+    e.CopyFrom(numpy_helper.from_array(np.array(eps), "eps"))
+    if ok:
+        assert len(fuse.find_layers(m)) == 2
+    else:
+        with pytest.raises(ValueError, match="1e-05 to the slice-token denominator"):
+            fuse.find_layers(m)
+        with pytest.raises(ValueError, match="slice-token denominator"):
+            fuse.find_layers(m, check_sizes=False)  # not a size check: kept without it
+
+
+def test_find_layers_reads_the_eps_from_a_constant_node():
+    from onnx import helper, numpy_helper
+
+    for value, ok in ((1e-5, True), (1e-6, False)):
+        m = transolver_graph(layers=1)
+        t = numpy_helper.from_array(np.array(value, np.float32), "eps_c")
+        m.graph.node.insert(0, helper.make_node("Constant", [], ["eps_c"], name="eps_c", value=t))
+        add = [nd for nd in m.graph.node if nd.name == "/blocks.0/attn/Add"][0]
+        add.input[1] = "eps_c"
+        if ok:
+            assert len(fuse.find_layers(m)) == 1
+        else:
+            with pytest.raises(ValueError, match=r"the graph adds 1e-06 \(float32\)"):
+                fuse.find_layers(m)
+
+
+def test_find_layers_refuses_a_slice_token_normaliser_without_eps():
+    m = transolver_graph(layers=1)
+    add = [nd for nd in m.graph.node if nd.name == "/blocks.0/attn/Add"][0]
+    add.op_type, add.input[1] = "Identity", add.input[0]
+    del add.input[1:]
+    with pytest.raises(ValueError, match="Div by an Add"):
+        fuse.find_layers(m)

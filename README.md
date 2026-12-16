@@ -172,7 +172,8 @@ expects Transolver's Physics-Attention [1] exported to ONNX with FP16 tensors, i
   temperature, shape (1, H, 1, 1)) and `Softmax`, with the weight, bias and temperature stored as initializers
   (or as the `Identity` of one, as exporters write parameters that several layers share);
 - the slice tokens computed in FP32 and cast back to FP16 (`Cast`) in front of the MatMul of the token
-  projections, whose node name contains `/to_qkv` (`to_q`, `to_k` and `to_v` stored as one layer);
+  projections, whose node name contains `/to_qkv` (`to_q`, `to_k` and `to_v` stored as one layer), as a `Div`
+  by `Add` of a constant 1e-5 (the plugins' constant; a graph with another constant is refused);
 - the de-slice as one `MatMul` of the slice weights with the attended tokens, followed by `Transpose` and
   `Reshape`.
 
