@@ -2,11 +2,11 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the note that describes it (preferred-citation below)."
 title: "transolver-tensorrt: fused TensorRT plugins for Transolver's slice steps on NVIDIA Jetson"
 type: software
-version: 1.0.1
-date-released: 2026-11-20
+version: 1.0.2
+date-released: 2026-12-16
 license: MIT
 repository-code: "https://github.com/kkazuma19/transolver-tensorrt"
-url: "https://github.com/kkazuma19/transolver-tensorrt/tree/v1.0.1"
+url: "https://github.com/kkazuma19/transolver-tensorrt/tree/v1.0.2"
 authors:
   - family-names: Kobayashi
     given-names: Kazuma

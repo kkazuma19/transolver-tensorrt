@@ -437,14 +437,14 @@ refuses such a graph; it can be built unfused with TensorRT's standard kernels.
 ## Citation
 
 If you use this code, please cite the note that describes it ([CITATION.cff](CITATION.cff) has the same
-entry); for the code itself, give the release tag (v1.0.1).
+entry); for the code itself, give the release tag (v1.0.2).
 
 ```bibtex
 @misc{kobayashi2026transolvertensorrt,
   title  = {Fused Transolver slice steps as TensorRT plugins: energy and memory on a Jetson Orin Nano},
   author = {Kobayashi, Kazuma and Yoo, Jason and Lee, Jiwoon and Alam, Syed Bahauddin},
   year   = {2026},
-  note   = {arXiv preprint, identifier to follow. Code: https://github.com/kkazuma19/transolver-tensorrt, tag v1.0.1}
+  note   = {arXiv preprint, identifier to follow. Code: https://github.com/kkazuma19/transolver-tensorrt, tag v1.0.2}
 }
 ```
 
@@ -467,6 +467,6 @@ No file copies code from Transolver, FlashSlice or FlashAttention. The CUDA kern
 share FlashSlice's dataflow (FlashSlice itself is written in Triton). The graph rewrite contains none of
 Transolver's code: it only reads ONNX models exported from Transolver models. The export
 (`python/export_official.py`) is written from Transolver's equations and reads the official parameter names; it
-copies none of the official code. The export tests download the official model files (MIT License, Copyright (c)
-2024 THUML @ Tsinghua University) at test time and run them; they are not stored in this repository. The
-Transolver reference implementation is released under its own license by its authors.
+copies none of the official code. The export tests download the official model files at test time and run them;
+they are not stored in this repository. The Transolver reference implementation is released under its own license
+by its authors.
